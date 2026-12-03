@@ -26,11 +26,6 @@ from sensitivity_beta import run_beta_sensitivity
 from sensitivity_cap import run_cap_sensitivity
 from src.plotting_q1 import plot_q1_comparison
 
-from src.q2_experiments import prepare_q2_inputs, compute_q1_member_costs, run_q2_base_case
-from src.q2_sensitivity import run_q2_cap_sensitivity
-from src.q2_plotting import plot_q2_prices, plot_q2_net_profile, plot_q2_cap_sensitivity
-
-
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 def main() -> None:
@@ -73,31 +68,6 @@ def main() -> None:
  # Q1 sensitivity analysis on capacity limit: 
     if args.q1_sensitivity_cap:
         run_cap_sensitivity()
-
-# Q2 results: 
-    if args.q2_results:
-        members_data, contract_data, day_data = (prepare_q2_inputs(com))
-        _, ind_costs_I = compute_q1_member_costs(com)
-        q2_results = run_q2_base_case(com, members_data, contract_data, day_data, ind_costs_I, verbose=True)
-        # print(q2_results)
-
-# Q2 plots: 
-    if args.q2_plots:
-        model_com = CommunityModel(com)
-        results_com = model_com.solve()
-        members_data, contract_data, day_data = (prepare_q2_inputs(com))
-        _, ind_costs_I = compute_q1_member_costs(com)
-        q2_results = run_q2_base_case(com, members_data, contract_data, day_data, ind_costs_I, verbose=False)
-
-        plot_q2_prices(results_com, q2_results["prices_cap"], q2_results["prices_bb"], q2_results["prices_ir"], q2_results["prices_bb_ir"], day_data)
-        plot_q2_net_profile(q2_results["res_cap"], q2_results["res_bb"], q2_results["res_ir"], q2_results["res_bb_ir"], contract_data)
-
-# Q2 sensitivity analysis: 
-    if args.q2_sensitivity:
-        members_data, contract_data, day_data = (prepare_q2_inputs(com))
-        sens_records = run_q2_cap_sensitivity(com, members_data, contract_data, day_data)
-
-        plot_q2_cap_sensitivity(sens_records)
 
 if __name__ == "__main__":
     main()
