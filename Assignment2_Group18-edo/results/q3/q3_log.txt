@@ -1,0 +1,40 @@
+Q3 | 16 members | x in (-1, 13) DKK/kWh | theta ~ [0.8,1.2], mean=1.0, kappa=2.0 | requirements: soft (penalty 100.0 DKK/DKK)
+Seeds: in-sample 101, cross-validation 202, out-of-sample 999 | N_in = 5, N_oos = 100 | preset 'fast'
+Scenario checks passed. Daily reference demand: theta=1 -> 258.7 kWh | OOS average -> 260.6 kWh (rho**theta is convex in theta, so E[l_ref] > l_ref(E[theta]))
+Per-scenario benchmarks: individual contract I (IR), perfect information C, minimum achievable exceedance ...
+Set parameter Username
+Set parameter LicenseID to value 2774413
+Academic license - for non-commercial use only - expires 2027-02-03
+  C(theta=1) = 372.16 DKK | E_oos[C_w] (perfect information) = 376.48 DKK, CVaR90 = 398.32
+  Perfect information C: P(exc) = 0.00, E[exc] = 0.00 kWh
+  Scenarios where the cap CANNOT be respected even under direct control: OOS 0.00, in-sample 0/5
+  Sum of individual-contract costs (IR benchmark): theta=1 480.67 DKK | OOS mean 491.87 DKK
+Worst-case MILP time ~58 min (5 main models x 300s, 8 sweep models x 120s) + OOS evaluations (~1 min per model) + robustness study
+
+[1. Validation] expected scenario (theta=1), no requirements -> must reproduce C(theta=1)
+  DP_cap(theta=1)              optimal    gap=0.0e+00 t=  33.2s bin=  3328 | in-sample E=  372.16 | OOS mean=  379.54 CVaR90=  411.34 P(exc)=0.61 E[BB]=+164.22 P(IR)=1.00 | SD-res=1.1e-11 BR-res=3.4e-12
+  DP_cap = 372.162 vs C = 372.162  (diff -0.0000, gap 0.0e+00)
+
+[2. Model comparison] in-sample N=5, OOS=100, time limit 300s, all with BB + IR in expectation. DP_det evaluated OOS = step 1 (Q2 prices under uncertainty)
+  DP_det (theta=1)             time_limit gap=4.4e-03 t= 300.0s bin=  3328 | in-sample E=  373.81 | OOS mean=  381.87 CVaR90=  418.34 P(exc)=0.81 E[BB]=  -5.03 P(IR)=0.89 | SD-res=1.4e-11 BR-res=2.3e-12
+  SDP_RN                       time_limit gap=7.2e-03 t= 330.4s bin= 16640 | in-sample E=  380.32 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  +0.33 P(IR)=0.64 | SD-res=4.8e-11 BR-res=1.0e-11
+  SDP_CVaR(l=0.5)              time_limit gap=1.0e-02 t=6319.2s bin= 16640 | in-sample E=  380.32 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  +0.33 P(IR)=0.64 | SD-res=5.5e-11 BR-res=7.9e-12  (!) much longer than TimeLimit: was the PC asleep?  [= a warm start: nothing better found in the time limit]
+  SDP_CC(eps=0.2)              time_limit gap=6.1e-01 t= 360.7s bin= 16645 | in-sample E=  380.32 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  +0.33 P(IR)=0.64 | SD-res=4.1e-11 BR-res=1.0e-11  [= a warm start: nothing better found in the time limit]
+      violated requirements (DKK; CC in probability): [('CC prob. above eps', 0.6)]
+  SDP_AS (IR per scenario)     time_limit gap=1.0e-01 t= 361.0s bin= 16640 | in-sample E=  380.32 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  +0.33 P(IR)=0.64 | SD-res=4.2e-11 BR-res=8.2e-12  [= a warm start: nothing better found in the time limit]
+      violated requirements (DKK; CC in probability): [('IR C1 w0', 0.96), ('IR C1 w2', 1.087), ('IR C2 w2', 0.012)]
+
+[3. N study] SDP_RN on nested in-sample sets, same 100 OOS scenarios, starts = {DP_det, SDP_RN, previous N}
+  SDP_RN N=1 (A)               time_limit gap=2.2e-02 t= 180.2s bin=  3328 | in-sample E=  382.51 | OOS mean=  387.47 CVaR90=  424.64 P(exc)=0.84 E[BB]=  -3.63 P(IR)=0.06 | SD-res=1.6e-11 BR-res=2.7e-12
+  SDP_RN N=3 (A)               time_limit gap=1.2e-02 t= 210.6s bin=  9984 | in-sample E=  373.07 | OOS mean=  385.71 CVaR90=  420.30 P(exc)=0.84 E[BB]=  -6.46 P(IR)=0.72 | SD-res=2.5e-14 BR-res=1.1e-14
+  SDP_RN N=5 (A)               = SDP_RN (identical model, result reused)
+  SDP_RN N=10 (A)              time_limit gap=5.6e-03 t= 212.4s bin= 33280 | in-sample E=  377.05 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  -0.99 P(IR)=0.83 | SD-res=1.5e-12 BR-res=2.0e-13
+
+[4. Sensitivity on eps, WITH BB+IR] SDP_CC, N=5, starts = {DP_det, SDP_RN, previous eps}
+  SDP_CC eps=0.0               time_limit gap=6.8e-01 t= 180.7s bin= 16645 | in-sample E=  380.32 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  +0.33 P(IR)=0.64 | SD-res=5.8e-11 BR-res=1.0e-11  [= a warm start: nothing better found in the time limit]
+      violated requirements (DKK; CC in probability): [('CC prob. above eps', 0.8)]
+  SDP_CC eps=0.2               = SDP_CC(eps=0.2) (identical model, result reused)
+  SDP_CC eps=0.4               time_limit gap=5.2e-01 t= 211.3s bin= 16645 | in-sample E=  380.32 | OOS mean=  379.08 CVaR90=  404.69 P(exc)=0.81 E[BB]=  +0.33 P(IR)=0.64 | SD-res=3.0e-11 BR-res=1.0e-11  [= a warm start: nothing better found in the time limit]
+      violated requirements (DKK; CC in probability): [('CC prob. above eps', 0.4)]
+
+[5. Sensitivity on eps, WITHOUT BB/IR] SDP_CC, N=3 (does protecting the cap conflict with BB/IR?)
