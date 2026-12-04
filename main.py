@@ -40,11 +40,6 @@ def main() -> None:
     ap.add_argument("--q1-sensitivity_beta", action="store_true")
     ap.add_argument("--q1-sensitivity_cap", action="store_true")
 
-    # Question 2
-    ap.add_argument("--q2-results", action="store_true")
-    ap.add_argument("--q2-plots", action="store_true")
-    ap.add_argument("--q2-sensitivity", action="store_true")
-
     args = ap.parse_args()
 
     com = load_community(args.community, day=args.day)
