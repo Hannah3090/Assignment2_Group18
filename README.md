@@ -140,6 +140,4 @@ figures/
 
 # Authors
 
-Group 18
-
-Assignment 2 – Energy Community Optimization and Dynamic Pricing Analysis.
+Group 18: Hannah Marie Huth - s243090, Sinem Kol Yildirim - s263879, Edoardo Rossi - s260490, David Ian Whitford - s260293
