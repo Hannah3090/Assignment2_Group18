@@ -1,0 +1,8 @@
+Model | t[s] | gap | #bin | E_in | viol.req | OOS E | CVaR90 | max | P(exc) | E[exc] | E[BB] | P(def) | P(IR) | #IR_E | VSS
+DP_det (theta=1)           |   300.0 | 4.4e-03 |    3328 |   373.81 |     0.00 |   381.77 |   418.35 |   466.45 |   0.81 |    0.64 |   -4.98 |   0.61 |   0.77 |     0 |    0.00
+SDP_RN                     |   360.4 | 8.5e-03 |   16640 |   380.83 |     0.00 |   380.16 |   415.49 |   464.42 |   0.81 |    0.47 |   -0.25 |   0.41 |   0.89 |     1 |    1.61
+SDP_CVaR(l=0.5)            |   360.5 | 2.1e-02 |   16640 |   383.00 |     0.00 |   381.77 |   418.35 |   466.45 |   0.81 |    0.64 |    0.38 |   0.40 |   0.79 |     1 |    0.00
+SDP_CC(eps=0.2)            |   360.2 |   -   |   16645 |   -   |   -   |   -   |   -   |   -   |   -   |   -   |   -   |   -   |   -   |   -   |   -  
+SDP_AS (IR per scenario)   |   361.5 | 1.1e-01 |   16640 |   383.00 |     2.05 |   381.77 |   418.35 |   466.45 |   0.81 |    0.64 |    0.38 |   0.40 |   0.55 |     0 |    0.00
+Perfect information (C per OOS scenario): E = 376.48, CVaR90 = 398.32
+E_in = in-sample expected cost (without penalty); viol.req = total violation of BB/IR in the MILP (soft); P(exc) = share of OOS scenarios with cap exceedance; E[BB] = expected surplus (+) / deficit (-) of the manager; P(IR) = share of OOS scenarios where >= 1 member is worse off than under I; #IR_E = members violating IR in expectation OOS; VSS = OOS mean(DP_det) - OOS mean(model).
